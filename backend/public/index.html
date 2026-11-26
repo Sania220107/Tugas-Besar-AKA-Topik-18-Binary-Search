@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search - Kelompok 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  /* Palet: Palladian, Oatmeal, Blue Fantastic, Burning Flame, Truffle Trouble, Abyssal Anchorfish Blue */
+  :root {
+    --palladian:#EEE9DF; --oatmeal:#C9C1B1; --blue:#2C3B4D;
+    --flame:#FFB162; --truffle:#A35139; --abyss:#1B2632;
+    --bg:var(--palladian); --card:#F8F6F1; --ink:var(--abyss);
+    --muted:#5A6675; --line:#D9D2C3; --brand:var(--blue); --bad:#A35139;
+    --font:'Schibsted Grotesk',system-ui,'Segoe UI',Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 var(--font); background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums; }
+  :focus-visible { outline:2px solid var(--truffle); outline-offset:2px; }
+
+  /* Header: balok bertingkat seperti poster palet */
+  header { background:var(--blue); color:var(--palladian); overflow:hidden; }
+  .header-inner { max-width:1100px; margin:0 auto; padding:0 16px; min-height:150px; display:flex; align-items:stretch; justify-content:space-between; gap:24px; }
+  .header-text { padding:32px 0; align-self:center; }
+  header h1 { margin:0; font-size:clamp(24px,4vw,38px); line-height:1.1; font-weight:800; letter-spacing:-.02em; }
+  header p { margin:10px 0 0; color:var(--oatmeal); font-size:14px; }
+  .steps { display:flex; align-items:flex-end; gap:0; flex:none; }
+  .steps i { display:block; width:54px; }
+  .steps i:nth-child(1) { height:100%; background:linear-gradient(180deg,var(--palladian),var(--oatmeal)); }
+  .steps i:nth-child(2) { height:68%; background:linear-gradient(180deg,#FFC17F,var(--flame)); }
+  .steps i:nth-child(3) { height:38%; background:linear-gradient(180deg,#B35C43,var(--truffle)); }
+  @media (max-width:560px){ .steps i { width:28px; } }
+
+  main { max-width:1100px; margin:0 auto; padding:20px 16px 40px; display:grid; gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px; }
+  h2 { margin:0 0 12px; font-size:18px; font-weight:700; letter-spacing:-.01em; }
+
+  .stats { display:flex; flex-wrap:wrap; gap:8px 0; color:var(--muted); }
+  .stat { padding:0 22px; border-left:2px solid var(--line); }
+  .stat:first-child { padding-left:0; border-left:0; }
+  .stat b { color:var(--ink); font-size:20px; font-weight:700; margin-left:2px; }
+
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+  label { display:flex; flex-direction:column; font-size:13px; font-weight:500; color:var(--muted); gap:4px; }
+  input, select, button { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:#FCFBF8; color:var(--ink); }
+  input:focus, select:focus { border-color:var(--truffle); }
+  button { background:var(--flame); color:var(--abyss); border-color:var(--flame); font-weight:600; cursor:pointer; transition:background-color .15s, color .15s; }
+  button:hover { background:#F7A24D; border-color:#F7A24D; }
+  button.alt { background:transparent; color:var(--blue); border-color:var(--blue); }
+  button.alt:hover { background:var(--blue); color:var(--palladian); }
+  button:disabled { opacity:.5; cursor:wait; }
+  @media (prefers-reduced-motion:reduce){ button { transition:none; } }
+
+  /* Tab: garis bawah */
+  .tabs { display:flex; gap:22px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+  .tabs button { background:none; border:0; border-bottom:3px solid transparent; border-radius:0; padding:8px 0; margin-bottom:-1px; color:var(--muted); font-weight:500; }
+  .tabs button:hover { background:none; color:var(--ink); }
+  .tabs button:not(.alt) { color:var(--ink); border-bottom-color:var(--truffle); font-weight:700; }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  tbody tr:hover td { background:rgba(201,193,177,.25); }
+  #products th { position:sticky; top:0; background:var(--card); box-shadow:0 1px 0 var(--blue); }
+
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip { background:var(--palladian); color:var(--abyss); border:1px solid var(--line); border-radius:999px; padding:3px 12px; font-size:13px; font-weight:500; }
+  .chip.ok { background:var(--blue); color:var(--palladian); border-color:var(--blue); }
+  .chip.bad { background:var(--truffle); color:var(--palladian); border-color:var(--truffle); }
+  .muted { color:var(--muted); font-size:13px; }
+  .scroll { max-height:280px; overflow:auto; }
+
+  /* Benchmark: panel gelap supaya grafik menonjol */
+  .dark { background:var(--abyss); color:var(--palladian); border-color:var(--abyss); }
+  .dark :focus-visible { outline-color:var(--flame); }
+  .dark label, .dark .muted { color:var(--oatmeal); }
+  .dark input { background:var(--blue); color:var(--palladian); border-color:rgba(201,193,177,.3); }
+  .dark input:focus { border-color:var(--flame); }
+  .dark th { color:var(--oatmeal); }
+  .dark th, .dark td { border-bottom-color:rgba(201,193,177,.18); }
+  .dark tbody tr:hover td { background:rgba(238,233,223,.06); }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid2 > div { min-width:0; position:relative; }
+  @media (max-width:800px){ .grid2{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-text">
+      <h1>Binary Search pada Data Produk Amazon</h1>
+      <p>Tugas Besar AKA - Topik 18 | Kelompok 7 | Iteratif vs Rekursif vs Linear Search</p>
+      <ul>
+        <li>Nawwar Ulayya Frodine (109082500153)</li>
+        <li>Sarah Maulidya Natasyah (109082530023)</li>
+        <li>Rista Sania Putri (109082530026)</li>
+      </ul>
+    </div>
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Info dataset</h2>
+    <div id="stats" class="stats muted">Memuat...</div>
+  </section>
+
+  <section>
+    <div class="tabs">
+      <button id="tabExact" onclick="showTab('exact')">Cari nilai tepat</button>
+      <button id="tabRange" class="alt" onclick="showTab('range')">Cari rentang</button>
+    </div>
+
+    <form id="exactForm" class="row">
+      <label>Field
+        <select id="fField"><option value="price">Harga (price)</option><option value="stars">Rating (stars)</option></select></label>
+      <label>Algoritma
+        <select id="fMode"><option value="iterative">Binary - iteratif</option><option value="recursive">Binary - rekursif</option><option value="linear">Linear Search</option></select></label>
+      <label>Nilai dicari <input id="fValue" type="number" step="any" required placeholder="mis. 19.99"></label>
+      <button type="submit">Cari</button>
+      <button type="button" class="alt" onclick="compare()">Bandingkan semua algoritma</button>
+    </form>
+
+    <form id="rangeForm" class="row" style="display:none">
+      <label>Field
+        <select id="rField"><option value="price">Harga (price)</option><option value="stars">Rating (stars)</option></select></label>
+      <label>Algoritma
+        <select id="rMode"><option value="iterative">Binary - iteratif</option><option value="recursive">Binary - rekursif</option><option value="linear">Linear Search</option></select></label>
+      <label>Min <input id="rMin" type="number" step="any" required></label>
+      <label>Maks <input id="rMax" type="number" step="any" required></label>
+      <button type="submit">Cari rentang</button>
+    </form>
+    <div id="msg" class="muted" style="margin-top:10px"></div>
+  </section>
+
+  <section id="resultBox" style="display:none">
+    <h2>Hasil</h2>
+    <div id="chips" class="chips"></div>
+    <div class="scroll"><table id="products"></table></div>
+    <div id="pager" class="row" style="margin-top:10px"></div>
+  </section>
+
+  <section id="traceBox" style="display:none">
+    <h2>Langkah pencarian (low / mid / high)</h2>
+    <div class="scroll"><table id="trace"></table></div>
+  </section>
+
+  <section id="compareBox" style="display:none">
+    <h2>Perbandingan algoritma</h2>
+    <table id="compareTable"></table>
+    <p class="muted">Waktu algoritma = rata-rata banyak pengulangan di memori. Waktu SQL = satu kali query termasuk round-trip ke database, jadi tidak setara langsung; gunakan sebagai gambaran.</p>
+  </section>
+
+  <section class="dark">
+    <h2>Benchmark (data sintetis terurut)</h2>
+    <div class="row">
+      <label>Ukuran data (pisahkan koma) <input id="bSizes" value="1000,10000,100000,1000000" size="32"></label>
+      <button id="bBtn" onclick="runBenchmark()">Jalankan benchmark</button>
+      <span class="muted" id="bMsg"></span>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div><canvas id="chartTime"></canvas></div>
+      <div><canvas id="chartSteps"></canvas></div>
+    </div>
+    <table id="bTable"></table>
+    <div id="bCases"></div>
+  </section>
+</main>
+
+<script>
+let lastQuery = null;      // untuk pagination rentang
+let charts = {};
+
+// Tema grafik (panel benchmark berlatar gelap)
+if (window.Chart) {
+  Chart.defaults.color = '#C9C1B1';
+  Chart.defaults.borderColor = 'rgba(201,193,177,.16)';
+  Chart.defaults.font.family = "'Schibsted Grotesk', system-ui, sans-serif";
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const fmt = (n, d = 2) => (n === null || n === undefined ? '-' : Number(n).toLocaleString('id-ID', { maximumFractionDigits: d }));
+const modeName = { iterative:'Binary iteratif', recursive:'Binary rekursif', linear:'Linear search', 'sql-query':'Query SQL' };
+
+async function api(url) {
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Terjadi kesalahan');
+  return data;
+}
+function setMsg(text, bad) { const m = $('msg'); m.textContent = text || ''; m.style.color = bad ? 'var(--bad)' : 'var(--muted)'; }
+
+function showTab(t) {
+  $('exactForm').style.display = t === 'exact' ? 'flex' : 'none';
+  $('rangeForm').style.display = t === 'range' ? 'flex' : 'none';
+  $('tabExact').className = t === 'exact' ? '' : 'alt';
+  $('tabRange').className = t === 'range' ? '' : 'alt';
+}
+
+async function loadStats() {
+  try {
+    const s = await api('/api/stats');
+    if (!s.price.count) { $('stats').textContent = 'Database masih kosong. Jalankan import CSV dulu (lihat README).'; return; }
+    $('stats').innerHTML =
+      `<span class="stat"><b>${fmt(s.price.count, 0)}</b> produk</span>` +
+      `<span class="stat">Harga <b>$${fmt(s.price.min)} - $${fmt(s.price.max)}</b></span>` +
+      `<span class="stat">Rating <b>${fmt(s.stars.min, 1)} - ${fmt(s.stars.max, 1)}</b></span>`;
+  } catch (e) { $('stats').textContent = 'Gagal memuat info: ' + e.message; }
+}
+
+function chip(text, cls = '') { return `<span class="chip ${cls}">${esc(text)}</span>`; }
+
+function renderProducts(list) {
+  $('products').innerHTML = '<tr><th>ID</th><th>Nama</th><th>Harga</th><th>Rating</th><th>Ulasan</th></tr>' +
+    list.map((p) => `<tr><td>${p.id}</td><td>${esc(p.title)}</td><td>$${fmt(p.price)}</td><td>${fmt(p.stars, 1)}</td><td>${fmt(p.reviews, 0)}</td></tr>`).join('');
+}
+
+function renderTrace(log) {
+  const parts = Array.isArray(log) ? { '': log } : { 'Batas bawah (lower bound)': log.lower, 'Batas atas (upper bound)': log.upper };
+  let html = '';
+  for (const [title, rows] of Object.entries(parts)) {
+    if (title) html += `<tr><th colspan="5">${title}</th></tr>`;
+    html += '<tr><th>Langkah</th><th>low</th><th>mid</th><th>high</th><th>Nilai di mid</th></tr>';
+    html += rows.map((r) => `<tr><td>${r.step}</td><td>${r.low}</td><td>${r.mid}</td><td>${r.high}</td><td>${fmt(r.midValue)}</td></tr>`).join('');
+  }
+  $('trace').innerHTML = html;
+  $('traceBox').style.display = (Array.isArray(log) ? log.length : log.lower.length + log.upper.length) ? 'block' : 'none';
+}
+
+$('exactForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setMsg('Mencari...');
+  try {
+    const q = new URLSearchParams({ field: $('fField').value, mode: $('fMode').value, value: $('fValue').value });
+    const d = await api('/api/search?' + q);
+    setMsg('');
+    $('resultBox').style.display = 'block';
+    $('compareBox').style.display = 'none';
+    $('pager').innerHTML = '';
+    $('chips').innerHTML = chip(d.found ? 'DITEMUKAN' : 'TIDAK DITEMUKAN', d.found ? 'ok' : 'bad') +
+      chip(modeName[d.mode]) + chip(`Langkah: ${d.steps}`) + chip(`Waktu: ${fmt(d.timeMicros, 1)} µs`) +
+      chip(`Kompleksitas: ${d.complexity.time}`) + chip(`Data: ${fmt(d.datasetSize, 0)}`) +
+      (d.found ? chip(`Produk cocok: ${fmt(d.count, 0)} (ditampilkan ${d.shown})`) : '');
+    renderProducts(d.products);
+    renderTrace(d.log);
+  } catch (err) { setMsg(err.message, true); }
+});
+
+async function loadRange(page = 1) {
+  const q = new URLSearchParams({ ...lastQuery, page, limit: 20 });
+  const d = await api('/api/search/range?' + q);
+  $('resultBox').style.display = 'block';
+  $('compareBox').style.display = 'none';
+  $('chips').innerHTML = chip(`Ditemukan: ${fmt(d.total, 0)} produk`, d.total ? 'ok' : 'bad') +
+    chip(modeName[d.mode]) + chip(`Langkah: ${d.steps}`) + chip(`Waktu: ${fmt(d.timeMicros, 1)} µs`) +
+    chip(`Kompleksitas: ${d.complexity.time}`) + chip(`Indeks ${d.start} - ${Math.max(d.end - 1, d.start)}`);
+  renderProducts(d.products);
+  renderTrace(d.log);
+  $('pager').innerHTML = d.total
+    ? `<button class="alt" ${page <= 1 ? 'disabled' : ''} onclick="loadRange(${page - 1})">Sebelumnya</button>
+       <span class="muted">Halaman ${d.page} dari ${d.totalPages}</span>
+       <button class="alt" ${page >= d.totalPages ? 'disabled' : ''} onclick="loadRange(${page + 1})">Berikutnya</button>`
+    : '';
+}
+
+$('rangeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setMsg('Mencari...');
+  lastQuery = { field: $('rField').value, mode: $('rMode').value, min: $('rMin').value, max: $('rMax').value };
+  try { await loadRange(1); setMsg(''); } catch (err) { setMsg(err.message, true); }
+});
+
+async function compare() {
+  if ($('fValue').value === '') return setMsg('Isi nilai yang dicari dulu.', true);
+  setMsg('Membandingkan (data besar bisa beberapa detik)...');
+  try {
+    const q = new URLSearchParams({ field: $('fField').value, value: $('fValue').value });
+    const d = await api('/api/compare?' + q);
+    setMsg('');
+    $('compareBox').style.display = 'block';
+    $('compareTable').innerHTML = '<tr><th>Metode</th><th>Ketemu?</th><th>Langkah</th><th>Rata-rata waktu (µs)</th><th>Waktu</th><th>Memori</th></tr>' +
+      d.rows.map((r) => `<tr><td>${modeName[r.algorithm]}</td><td>${r.found ? 'Ya' : 'Tidak'}</td><td>${r.steps ?? '-'}</td><td>${fmt(r.avgTimeMicros, 3)}</td><td>${esc(r.time)}</td><td>${esc(r.space)}</td></tr>`).join('');
+  } catch (err) { setMsg(err.message, true); }
+}
+
+function drawChart(id, title, labels, datasets, logY) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), {
+    type: 'line',
+    data: { labels, datasets },
+    options: { plugins: { title: { display: true, text: title } }, scales: { y: { type: logY ? 'logarithmic' : 'linear' }, x: { title: { display: true, text: 'n (jumlah data)' } } } },
+  });
+}
+
+async function runBenchmark() {
+  $('bBtn').disabled = true;
+  $('bMsg').textContent = 'Menjalankan... (1 juta data bisa beberapa detik)';
+  try {
+    const d = await api('/api/benchmark?sizes=' + encodeURIComponent($('bSizes').value));
+    $('bMsg').textContent = d.note;
+    const rows = d.results;
+    const labels = rows.map((r) => fmt(r.n, 0));
+    const algos = ['iterative', 'recursive', 'linear'];
+    const colors = { iterative: '#FFB162', recursive: '#EEE9DF', linear: '#E0795A' };
+    const ds = (key) => algos.map((a) => ({ label: modeName[a], data: rows.map((r) => r.algorithms[a][key]), borderColor: colors[a], backgroundColor: colors[a], borderDash: a === 'linear' ? [6, 4] : [], pointRadius: 4, tension: .2 }));
+    drawChart('chartTime', 'Waktu rata-rata per pencarian (µs, skala log)', labels, ds('avgTimeMicros'), true);
+    drawChart('chartSteps', 'Langkah rata-rata per pencarian (skala log)', labels, ds('avgSteps'), true);
+
+    $('bTable').innerHTML = '<tr><th>n</th><th>log₂ n</th>' + algos.map((a) => `<th>${modeName[a]}<br><span class="muted">waktu µs | langkah</span></th>`).join('') + '</tr>' +
+      rows.map((r) => `<tr><td>${fmt(r.n, 0)}</td><td>${r.log2n}</td>` + algos.map((a) => `<td>${fmt(r.algorithms[a].avgTimeMicros, 3)} | ${fmt(r.algorithms[a].avgSteps, 1)}</td>`).join('') + '</tr>').join('');
+
+    const last = rows[rows.length - 1];
+    $('bCases').innerHTML = `<p class="muted">Langkah pada kasus khusus, n = ${fmt(last.n, 0)}:</p><table><tr><th>Kasus</th>` +
+      algos.map((a) => `<th>${modeName[a]}</th>`).join('') + '</tr>' +
+      Object.entries(last.cases).map(([k, v]) => `<tr><td>${{ awal:'Elemen di awal', tengah:'Elemen di tengah', akhir:'Elemen di akhir', tidakAda:'Tidak ada' }[k]}</td>` + algos.map((a) => `<td>${fmt(v[a], 0)}</td>`).join('') + '</tr>').join('') + '</table>';
+  } catch (err) { $('bMsg').textContent = err.message; }
+  $('bBtn').disabled = false;
+}
+
+loadStats();
+</script>
+</body>
+</html>
