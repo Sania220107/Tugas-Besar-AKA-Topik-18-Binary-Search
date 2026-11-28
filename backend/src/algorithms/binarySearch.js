@@ -18,9 +18,7 @@ function valueAt(arr, i, key) {
   return key ? arr[i][key] : arr[i];
 }
 
-// ---------------------------------------------------------------------------
 // 1. BINARY SEARCH ITERATIF  (cari satu posisi yang nilainya == target)
-// ---------------------------------------------------------------------------
 function binarySearchIterative(arr, target, key, opts = {}) {
   const trace = opts.trace !== false;
   const log = [];
@@ -41,9 +39,7 @@ function binarySearchIterative(arr, target, key, opts = {}) {
   return { found: false, index: -1, steps, log };
 }
 
-// ---------------------------------------------------------------------------
 // 2. BINARY SEARCH REKURSIF
-// ---------------------------------------------------------------------------
 function binarySearchRecursive(arr, target, key, opts = {}) {
   const trace = opts.trace !== false;
   const state = { steps: 0, log: [] };
@@ -64,12 +60,10 @@ function binarySearchRecursive(arr, target, key, opts = {}) {
   return { found: index !== -1, index, steps: state.steps, log: state.log };
 }
 
-// ---------------------------------------------------------------------------
 // 3. LOWER BOUND & UPPER BOUND (iteratif)
 //    lowerBound : indeks pertama dengan nilai >= target
 //    upperBound : indeks pertama dengan nilai >  target
 //    (hasil = arr.length bila tidak ada)
-// ---------------------------------------------------------------------------
 function boundIterative(arr, target, key, strict, opts = {}) {
   const trace = opts.trace !== false;
   const log = [];
@@ -115,11 +109,9 @@ const upperBound = (arr, target, key, opts) => boundIterative(arr, target, key, 
 const lowerBoundRecursive = (arr, target, key, opts) => boundRecursive(arr, target, key, false, opts);
 const upperBoundRecursive = (arr, target, key, opts) => boundRecursive(arr, target, key, true, opts);
 
-// ---------------------------------------------------------------------------
 // 4. PENCARIAN RENTANG [min, max] (inklusif)
 //    Hasil: elemen pada indeks start .. end-1  (end eksklusif)
 //    mode: 'iterative' | 'recursive'
-// ---------------------------------------------------------------------------
 function rangeSearch(arr, min, max, key, mode = 'iterative', opts = {}) {
   const lo = mode === 'recursive' ? lowerBoundRecursive : lowerBound;
   const up = mode === 'recursive' ? upperBoundRecursive : upperBound;

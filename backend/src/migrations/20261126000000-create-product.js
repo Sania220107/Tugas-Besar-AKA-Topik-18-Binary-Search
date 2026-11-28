@@ -13,7 +13,6 @@ module.exports = {
       updatedAt: { allowNull: false, type: Sequelize.DATE },
     });
 
-    // Index dipakai untuk pembanding "query SQL (WHERE)" di halaman perbandingan
     await queryInterface.addIndex('Products', ['price'], { name: 'idx_products_price' });
     await queryInterface.addIndex('Products', ['stars'], { name: 'idx_products_stars' });
   },

@@ -1,16 +1,5 @@
 'use strict';
-/**
- * Import CSV ke tabel Products (streaming, per batch).
- *
- * Pemakaian:
- *   node scripts/importCsv.js <file.csv> [jumlahBarisMaks] [--reset]
- *
- * Contoh:
- *   node scripts/importCsv.js ../data/products_clean.csv 10000 --reset
- *
- * Kolom yang dibaca (nama header): title, price, stars, reviews, category_name (opsional).
- * Baris dengan harga <= 0, rating <= 0, atau judul kosong dibuang.
- */
+
 require('dotenv').config();
 
 const fs = require('fs');

@@ -32,7 +32,7 @@ function microsSince(t0) {
   return Number(process.hrtime.bigint() - t0) / 1000;
 }
 
-/** Validasi bersama: field, mode, dan data store tidak kosong. */
+// Validasi bersama: field, mode, dan data store tidak kosong. //
 function parseCommon(req, res) {
   const field = dataStore.normalizeField(req.query.field || 'price');
   if (!field) {
@@ -57,7 +57,6 @@ function toNumber(v) {
   return Number(v);
 }
 
-// GET /api/search?field=price&value=19.99&mode=iterative
 exports.search = async (req, res, next) => {
   try {
     const c = parseCommon(req, res);
@@ -103,7 +102,6 @@ exports.search = async (req, res, next) => {
   }
 };
 
-// GET /api/search/range?field=price&min=10&max=50&mode=recursive&page=1&limit=20
 exports.range = async (req, res, next) => {
   try {
     const c = parseCommon(req, res);
@@ -147,7 +145,7 @@ exports.range = async (req, res, next) => {
   }
 };
 
-// GET /api/compare?field=price&value=19.99
+
 exports.compare = async (req, res, next) => {
   try {
     const c = parseCommon(req, res);
@@ -171,7 +169,6 @@ exports.compare = async (req, res, next) => {
       });
     }
 
-    // pembanding: query SQL (memakai index database)
     const s0 = process.hrtime.bigint();
     const hit = await repo.findOneByValue(c.field, value);
     const sqlMicros = microsSince(s0);
@@ -191,7 +188,6 @@ exports.compare = async (req, res, next) => {
   }
 };
 
-// GET /api/stats
 exports.stats = (req, res) => {
   res.json(dataStore.info());
 };
