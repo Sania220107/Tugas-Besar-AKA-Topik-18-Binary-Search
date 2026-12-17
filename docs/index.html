@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search - Kelompok 7</title>
+<style>
+  :root {
+    --bg:#EEE9DF; --ink:#1B2632; --muted:#4B5A6B; --line:#C9C1B1; --soft:#E6E0D2;
+    --btn:#A35139; --btn-ink:#fff; --accent:#A35139; --card:#F8F6F0; --bar:#2C3B4D; --bar2:#A35139;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1B2632; --ink:#EEE9DF; --muted:#C9C1B1; --line:#3E4F63; --soft:#243241;
+      --btn:#FFB162; --btn-ink:#1B2632; --accent:#FFB162; --card:#243241; --bar:#FFB162; --bar2:#E5836A; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.65 system-ui,"Segoe UI",Roboto,sans-serif; }
+  .hero { background:#1B2632; color:#EEE9DF; padding:52px 20px 96px; border-bottom:5px solid #FFB162; }
+  .hero .in { max-width:820px; margin:0 auto; }
+  .eyebrow { margin:0; color:#FFB162; font-weight:600; letter-spacing:.12em; text-transform:uppercase; font-size:13px; }
+  .hero h1 { font-size:42px; color:#EEE9DF; margin:12px 0 14px; }
+  .hero h1 em { font-style:normal; color:#FFB162; }
+  .hero .lead { color:#C9C1B1; max-width:620px; }
+  .figs { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:34px; }
+  .fig b { display:block; font:700 42px/1.1 Georgia,"Times New Roman",serif; color:#FFB162; }
+  .fig span { display:block; margin-top:4px; color:#C9C1B1; font-size:15px; line-height:1.4; }
+  .page { max-width:820px; margin:-52px auto 0; padding:0 16px 80px; position:relative; }
+  h1, h2 { font-family:Georgia,"Times New Roman",serif; font-weight:700; line-height:1.25; }
+  h2 { font-size:24px; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0; }
+  section { margin-top:24px; padding:30px 30px 34px; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 10px 30px rgba(27,38,50,.08); }
+  h2::after { content:''; display:block; width:44px; height:4px; background:#FFB162; border-radius:2px; margin-top:10px; }
+  .note { color:var(--muted); font-size:15px; margin:0 0 20px; }
+  .hidden { display:none; }
+
+  .tabs { display:flex; gap:22px; margin-bottom:22px; }
+  .tab { background:none; border:0; border-bottom:2px solid transparent; padding:4px 0; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; }
+  .tab[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:15px; font-weight:600; min-width:0; }
+  label small { font-weight:400; color:var(--muted); font-size:14px; }
+  input, select { font:inherit; font-weight:400; padding:10px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); width:100%; }
+  select option { color:#1B2632; background:#fff; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:22px; }
+  button.main { font:inherit; font-weight:600; padding:11px 24px; border:0; border-radius:6px; background:var(--btn); color:var(--btn-ink); cursor:pointer; }
+  button.main:disabled { opacity:.55; cursor:wait; }
+  button.link { font:inherit; background:none; border:0; padding:0; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .examples { margin-top:20px; font-size:15px; color:var(--muted); }
+  .examples button { margin-right:14px; }
+
+  .msg { margin-top:18px; padding:12px 14px; border-left:4px solid var(--accent); background:var(--soft); font-size:15px; }
+  .result { margin-top:32px; }
+  .answer { font-size:19px; margin:0 0 6px; }
+  .meta { color:var(--muted); font-size:15px; margin:0 0 18px; }
+
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:9px 10px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--muted); font-size:14px; }
+  td.r, th.r { text-align:right; padding-left:10px; font-variant-numeric:tabular-nums; }
+  th:last-child, td:last-child { padding-right:0; }
+  .scroll { overflow-x:auto; }
+  .pager { margin-top:14px; display:flex; gap:18px; align-items:center; font-size:15px; color:var(--muted); }
+
+  details { margin-top:22px; }
+  summary { cursor:pointer; font-weight:600; }
+  .track { position:relative; height:10px; background:var(--soft); border-radius:5px; min-width:120px; }
+  .win { position:absolute; top:0; bottom:0; background:var(--bar); border-radius:5px; min-width:3px; opacity:.8; }
+  .mid { position:absolute; top:-3px; bottom:-3px; width:3px; background:var(--accent); }
+  .mono { font-family:Consolas,"Courier New",monospace; }
+
+  .pgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .pcard { border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--bg); display:flex; flex-direction:column; gap:10px; }
+  .pcard .t { font-size:15px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.8em; }
+  .pcard .row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .pcard .p { font:700 22px Georgia,serif; }
+  .pcard .s { font-size:14px; color:var(--muted); }
+  .cmp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:6px; }
+  .ccard { border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--bg); }
+  .ccard.best { border:2px solid #FFB162; }
+  .ccard.lin { border:2px solid #A35139; }
+  .ccard h3 { margin:0 0 8px; font-size:15px; font-weight:600; }
+  .ccard .big { font:700 34px/1.1 Georgia,serif; }
+  .ccard .u { font-size:14px; color:var(--muted); margin:0 0 10px; }
+  .ccard .x { font-size:14px; color:var(--muted); margin:0; }
+  .demo { display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); gap:6px; margin:6px 0 18px; }
+  .cell { height:54px; font-size:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--line); border-radius:10px; font-weight:700; transition:all .25s; background:var(--bg); }
+  .cell small { font-weight:400; font-size:12px; color:var(--muted); }
+  .cell.is-dim { opacity:.28; }
+  .cell.is-mid { background:#FFB162; border-color:#FFB162; color:#1B2632; } .cell.is-mid small { color:#1B2632; }
+  .cell.is-hit { background:#A35139; border-color:#A35139; color:#fff; } .cell.is-hit small { color:#fff; }
+  .say { min-height:3.4em; font-size:18px; margin:0 0 14px; }
+  .chart svg { width:100%; height:auto; display:block; }
+  .chart text { fill:var(--ink); font:12px system-ui,sans-serif; }
+  .lg { display:flex; gap:20px; flex-wrap:wrap; font-size:14px; color:var(--muted); margin:6px 0 0; }
+  .lg i { display:inline-block; width:22px; height:3px; margin-right:7px; vertical-align:middle; border-radius:2px; }
+  dl { margin:14px 0 0; display:grid; grid-template-columns:max-content 1fr; gap:8px 20px; font-size:15px; }
+  dt { font-weight:600; } dd { margin:0; color:var(--muted); }
+  footer { margin-top:36px; color:var(--muted); font-size:14px; }
+  @media (max-width:640px){ .pgrid,.cmp{grid-template-columns:1fr} .demo{grid-template-columns:repeat(5,minmax(0,1fr))} .figs{grid-template-columns:1fr; gap:14px} .hero h1{font-size:30px} .fig b{font-size:34px} }
+  @media (max-width:560px){ .chart text { font-size:19px; } h1{font-size:28px} dl{grid-template-columns:1fr} dd{margin-bottom:6px} }
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <p class="eyebrow">Kelompok 7 · Analisis Kompleksitas Algoritma</p>
+  <h1>Mencari satu produk di antara <em>10.000</em> data, cukup belasan langkah</h1>
+  <p class="lead">Binary Search selalu membuang separuh data di setiap langkah. Di sini kamu bisa mencobanya langsung pada data produk Amazon, lalu membandingkannya dengan Linear Search.</p>
+  <div class="figs" id="stats"><div class="fig"><b>...</b><span>Memuat data</span></div></div>
+</div></header>
+<div class="page">
+  <section>
+    <h2>Lihat cara kerjanya</h2>
+    <p class="note">Contoh kecil: 15 angka yang sudah terurut. Pilih angka yang dicari, lalu klik langkah demi langkah.</p>
+    <div class="fields" style="margin-bottom:6px">
+      <label>Angka yang dicari<select id="dTarget"></select></label>
+    </div>
+    <div class="demo" id="demo" aria-live="polite"></div>
+    <p class="say" id="dSay"></p>
+    <div class="buttons" style="margin-top:0">
+      <button class="main" id="dNext" onclick="demoNext()">Mulai</button>
+      <button class="link" onclick="demoReset()">Ulangi</button>
+    </div>
+  </section>
+
+<section>
+    <h2>Cari produk</h2>
+    <p class="note">Data sudah diurutkan, karena Binary Search hanya bekerja pada data yang terurut.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tabExact" role="tab" aria-selected="true" onclick="showTab('exact')">Angka tepat</button>
+      <button class="tab" id="tabRange" role="tab" aria-selected="false" onclick="showTab('range')">Rentang</button>
+    </div>
+
+    <form id="exactForm">
+      <div class="fields">
+        <label>Dicari berdasarkan
+          <select id="fField"><option value="price">Harga (dollar)</option><option value="stars">Rating (bintang)</option></select>
+          <small id="fHelp">Contoh: 19.99</small></label>
+        <label>Algoritma
+          <select id="fMode"><option value="iterative">Binary Search, iteratif</option><option value="recursive">Binary Search, rekursif</option><option value="linear">Linear Search</option></select></label>
+        <label>Angka
+          <input id="fValue" type="number" step="any" required placeholder="mis. 4.5"></label>
+      </div>
+      <div class="buttons">
+        <button type="submit" class="main">Cari</button>
+        <button type="button" class="link" onclick="compare()">Bandingkan ketiga algoritma</button>
+      </div>
+    </form>
+
+    <form id="rangeForm" class="hidden">
+      <div class="fields">
+        <label>Dicari berdasarkan
+          <select id="rField"><option value="price">Harga (dollar)</option><option value="stars">Rating (bintang)</option></select></label>
+        <label>Algoritma
+          <select id="rMode"><option value="iterative">Binary Search, iteratif</option><option value="recursive">Binary Search, rekursif</option><option value="linear">Linear Search</option></select></label>
+        <label>Dari<input id="rMin" type="number" step="any" required placeholder="mis. 10"></label>
+        <label>Sampai<input id="rMax" type="number" step="any" required placeholder="mis. 30"></label>
+      </div>
+      <div class="buttons"><button type="submit" class="main">Cari rentang</button></div>
+    </form>
+
+    <p class="examples">Contoh:
+      <button type="button" class="link" onclick="example('exact','stars',4.5)">rating 4.5</button>
+      <button type="button" class="link" onclick="example('exact','price',19.99)">harga $19.99</button>
+      <button type="button" class="link" onclick="example('exact','price',99999)">angka yang tidak ada</button>
+      <button type="button" class="link" onclick="example('range','price',10,30)">harga $10 sampai $30</button>
+    </p>
+    <div id="msg" class="msg hidden" role="alert"></div>
+
+    <div id="resultBox" class="result hidden">
+      <p class="answer" id="summary"></p>
+      <p class="meta" id="meta"></p>
+      <div class="pgrid" id="products"></div>
+      <div id="pager" class="pager"></div>
+      <details id="traceBox">
+        <summary>Lihat langkah-langkahnya</summary>
+        <p class="note" id="traceSub" style="margin-top:10px"></p>
+        <div class="scroll"><table id="trace"></table></div>
+      </details>
+    </div>
+
+    <div id="compareBox" class="result hidden">
+      <h2 style="font-size:20px">Perbandingan</h2>
+      <p class="answer" id="compareSum"></p>
+      <div class="cmp" id="compareTable"></div>
+      <p class="note" style="margin-top:10px">Waktu adalah rata-rata dari banyak pengulangan di browser kamu, jadi bisa berbeda antar perangkat. Jumlah langkah selalu sama.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Makin banyak data, makin terasa bedanya</h2>
+    <p class="note">Benchmark memakai data sintetis terurut agar bisa diuji sampai satu juta data. Tiap angka adalah rata-rata 50 pencarian acak.</p>
+    <div class="fields">
+      <label>Ukuran data, pisahkan dengan koma
+        <input id="bSizes" value="1000,10000,100000,1000000"></label>
+    </div>
+    <div class="buttons"><button id="bBtn" class="main" onclick="runBenchmark()">Jalankan benchmark</button></div>
+    <div id="bMsg" class="msg hidden"></div>
+    <div id="bOut" class="result hidden">
+      <p class="answer" id="bSum"></p>
+      <div class="chart" id="chartSteps"></div>
+      <div class="lg"><span><i style="background:var(--bar)"></i>Binary Search</span><span><i style="background:var(--bar2)"></i>Linear Search</span></div>
+      <p class="note" style="margin-top:6px">Grafik: jumlah langkah rata-rata, skala logaritmik. Tabel: langkah (baris atas) dan waktu per pencarian (baris bawah).</p>
+      <div class="scroll"><table id="bTable"></table></div>
+    </div>
+  </section>
+
+  <section>
+    <details style="margin-top:0">
+      <summary>Arti istilah</summary>
+      <dl>
+        <dt>Binary Search</dt><dd>Memeriksa titik tengah data terurut, lalu membuang separuh yang pasti tidak berisi angka yang dicari. O(log n).</dd>
+        <dt>Linear Search</dt><dd>Memeriksa data satu per satu dari awal. O(n).</dd>
+        <dt>low, mid, high</dt><dd>Batas kiri, titik tengah, dan batas kanan bagian data yang masih dicari.</dd>
+        <dt>Iteratif</dt><dd>Memakai perulangan. Memori O(1).</dd>
+        <dt>Rekursif</dt><dd>Fungsi memanggil dirinya dengan rentang yang lebih kecil. Memori O(log n).</dd>
+        <dt>Lower dan upper bound</dt><dd>Posisi pertama yang nilainya sama atau lebih besar, dan yang lebih besar. Dipakai untuk mencari rentang.</dd>
+        <dt>Langkah</dt><dd>Berapa kali sebuah data dibandingkan dengan angka yang dicari.</dd>
+      </dl>
+    </details>
+  </section>
+  <footer>Kelompok 7 · Data: Amazon Products 2023 (Kaggle), sampel 10.000 produk</footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/algorithms.js"></script>
+<script src="js/local-api.js"></script>
+<script>
+let lastQuery = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const fmt = (n, d = 2) => (n === null || n === undefined ? '-' : Number(n).toLocaleString('id-ID', { maximumFractionDigits: d }));
+const modeName = { iterative:'Binary Search iteratif', recursive:'Binary Search rekursif', linear:'Linear Search' };
+const FIELD = {
+  price: { label:'harga', show:(v) => '$' + fmt(v), help:'Contoh: 19.99' },
+  stars: { label:'rating', show:(v) => fmt(v, 1) + ' bintang', help:'Antara 1.0 dan 5.0, contoh 4.5' },
+};
+function showError(t) { const m = $('msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); }
+
+function showTab(t) {
+  const exact = t === 'exact';
+  $('exactForm').classList.toggle('hidden', !exact);
+  $('rangeForm').classList.toggle('hidden', exact);
+  $('tabExact').setAttribute('aria-selected', exact);
+  $('tabRange').setAttribute('aria-selected', !exact);
+  showError('');
+}
+$('fField').addEventListener('change', () => { $('fHelp').textContent = FIELD[$('fField').value].help; });
+
+function example(kind, field, a, b) {
+  showTab(kind);
+  if (kind === 'exact') { $('fField').value = field; $('fHelp').textContent = FIELD[field].help; $('fValue').value = a; }
+  else { $('rField').value = field; $('rMin').value = a; $('rMax').value = b; }
+}
+
+async function loadStats() {
+  try {
+    const s = await api('/api/stats'), n = s.price.count;
+    $('stats').innerHTML =
+      `<div class="fig"><b>${fmt(n, 0)}</b><span>produk, harga $${fmt(s.price.min)} sampai $${fmt(s.price.max)}</span></div>` +
+      `<div class="fig"><b>${Math.ceil(Math.log2(n))}</b><span>langkah paling banyak untuk Binary Search</span></div>` +
+      `<div class="fig"><b>${fmt(n, 0)}</b><span>langkah paling banyak untuk Linear Search</span></div>`;
+  } catch (e) { $('stats').innerHTML = '<div class="fig"><b>!</b><span>Data gagal dimuat: ' + esc(e.message) + '</span></div>'; }
+}
+
+/* ===== demo langkah demi langkah (memakai binarySearchIterative buatan sendiri) ===== */
+const DEMO = [3, 8, 14, 21, 27, 35, 42, 48, 55, 61, 67, 74, 80, 88, 95];
+const demo = { log: [], found: false, i: -1, target: 61 };
+(function initDemo() {
+  $('dTarget').innerHTML = DEMO.map((v) => `<option value="${v}">${v}</option>`).join('') + '<option value="50">50 (tidak ada di data)</option>';
+  $('dTarget').value = '61';
+  $('dTarget').addEventListener('change', demoReset);
+  demoReset();
+})();
+function demoReset() {
+  demo.target = Number($('dTarget').value);
+  const r = ALGO.binarySearchIterative(DEMO, demo.target, null);
+  demo.log = r.log; demo.found = r.found; demo.i = -1;
+  demoRender();
+}
+function demoNext() {
+  if (demo.i <= demo.log.length - 1 && !(demo.found && demo.i === demo.log.length - 1)) demo.i++;
+  demoRender();
+}
+function demoRender() {
+  const t = demo.target, L = demo.log, i = demo.i;
+  const done = i >= 0 && (demo.found ? i === L.length - 1 : i >= L.length);
+  const step = i >= 0 && i < L.length ? L[i] : null;
+  $('demo').innerHTML = DEMO.map((v, k) => {
+    let cls = '';
+    if (i >= L.length) cls = 'is-dim';
+    else if (step) cls = k < step.low || k > step.high ? 'is-dim' : k === step.mid ? (demo.found && i === L.length - 1 ? 'is-hit' : 'is-mid') : '';
+    return `<div class="cell ${cls}">${v}<small>${k}</small></div>`;
+  }).join('');
+  let say;
+  if (i < 0) say = `Mencari angka <b>${t}</b>. Klik Mulai untuk memeriksa titik tengah.`;
+  else if (step) {
+    const v = step.midValue;
+    say = `Langkah ${i + 1}: titik tengah adalah ${v}. ` + (v === t ? `Sama dengan ${t}, <b>ketemu</b> dalam ${L.length} langkah.` : v < t ? `${v} lebih kecil dari ${t}, jadi bagian kiri dibuang.` : `${v} lebih besar dari ${t}, jadi bagian kanan dibuang.`);
+  } else say = `Tidak ada bagian yang tersisa, jadi ${t} <b>tidak ada</b> di data. Hanya butuh ${L.length} langkah untuk memastikannya.`;
+  $('dSay').innerHTML = say;
+  $('dNext').textContent = i < 0 ? 'Mulai' : 'Langkah berikutnya';
+  $('dNext').disabled = done;
+}
+
+function renderProducts(list) {
+  $('products').innerHTML = list.length
+    ? list.map((p) => `<div class="pcard"><div class="t" title="${esc(p.title)}">${esc(p.title)}</div><div class="row"><span class="p">$${fmt(p.price)}</span><span class="s">${fmt(p.stars, 1)} bintang · ${fmt(p.reviews, 0)} ulasan</span></div></div>`).join('')
+    : '<p class="note">Tidak ada produk yang cocok.</p>';
+}
+
+function direction(mid, target) {
+  if (target === undefined) return '';
+  if (mid === target) return 'sama, ketemu';
+  return mid < target ? 'lebih kecil, ke kanan' : 'lebih besar, ke kiri';
+}
+function traceRows(rows, n, target) {
+  const pct = (i) => Math.max(0, Math.min(100, (i / Math.max(n, 1)) * 100));
+  return '<tr><th>Langkah</th><th class="r">low</th><th class="r">mid</th><th class="r">high</th><th>Bagian yang dicari</th><th class="r">Nilai mid</th>' + (target !== undefined ? '<th>Hasil</th>' : '') + '</tr>' +
+    rows.map((r) => {
+      const l = pct(r.low), w = Math.max(pct(r.high + 1) - l, 0.6), m = pct(r.mid);
+      return `<tr><td>${r.step}</td><td class="r mono">${r.low}</td><td class="r mono">${r.mid}</td><td class="r mono">${r.high}</td>` +
+        `<td><div class="track"><div class="win" style="left:${l}%;width:${w}%"></div><div class="mid" style="left:calc(${m}% - 1px)"></div></div></td>` +
+        `<td class="r">${fmt(r.midValue)}</td>` + (target !== undefined ? `<td>${direction(r.midValue, target)}</td>` : '') + '</tr>';
+    }).join('');
+}
+function renderTrace(log, n, mode, target) {
+  const box = $('traceBox');
+  box.open = false;
+  if (mode === 'linear') {
+    $('traceSub').textContent = 'Linear Search tidak punya langkah low, mid, high. Ia memeriksa data satu per satu dari awal sampai ketemu.';
+    $('trace').innerHTML = '';
+    box.classList.remove('hidden'); return;
+  }
+  const isRange = !Array.isArray(log);
+  const total = isRange ? log.lower.length + log.upper.length : log.length;
+  if (!total) { box.classList.add('hidden'); return; }
+  $('traceSub').textContent = isRange
+    ? 'Pencarian rentang menjalankan Binary Search dua kali: untuk batas bawah dan batas atas.'
+    : `Tiap langkah memeriksa titik tengah, lalu membuang separuh data. Dari ${fmt(n, 0)} data, hanya ${total} langkah.`;
+  $('trace').innerHTML = isRange
+    ? '<tr><th colspan="7">Batas bawah</th></tr>' + traceRows(log.lower, n) + '<tr><th colspan="7">Batas atas</th></tr>' + traceRows(log.upper, n)
+    : traceRows(log, n, target);
+  box.classList.remove('hidden');
+}
+
+function showResults(answer, meta, products, pager) {
+  $('resultBox').classList.remove('hidden');
+  $('compareBox').classList.add('hidden');
+  $('summary').innerHTML = answer;
+  $('meta').textContent = meta;
+  renderProducts(products);
+  $('pager').innerHTML = pager || '';
+  $('resultBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('exactForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); showError('');
+  try {
+    const d = await api('/api/search?' + new URLSearchParams({ field: $('fField').value, mode: $('fMode').value, value: $('fValue').value, limit: 8 }));
+    const f = FIELD[d.field];
+    const answer = d.found
+      ? `Ada <b>${fmt(d.count, 0)} produk</b> dengan ${f.label} ${f.show(d.value)}, ditemukan dalam <b>${d.steps} langkah</b> dari ${fmt(d.datasetSize, 0)} data.`
+      : `Tidak ada produk dengan ${f.label} ${f.show(d.value)}. Dibutuhkan <b>${d.steps} langkah</b> untuk memastikannya.`;
+    showResults(answer, `${modeName[d.mode]}, ${fmt(d.timeMicros, 1)} mikrodetik, kompleksitas ${d.complexity.time}` + (d.found && d.count > d.shown ? `, ditampilkan ${d.shown} produk pertama` : ''), d.products);
+    renderTrace(d.log, d.datasetSize, d.mode, d.value);
+  } catch (err) { showError(err.message); }
+});
+
+async function loadRange(page = 1) {
+  const d = await api('/api/search/range?' + new URLSearchParams({ ...lastQuery, page, limit: 8 }));
+  const f = FIELD[d.field];
+  const answer = d.total
+    ? `Ada <b>${fmt(d.total, 0)} produk</b> dengan ${f.label} antara ${f.show(d.min)} dan ${f.show(d.max)}, ditemukan dalam <b>${d.steps} langkah</b> dari ${fmt(d.datasetSize, 0)} data.`
+    : `Tidak ada produk dengan ${f.label} antara ${f.show(d.min)} dan ${f.show(d.max)}.`;
+  const pager = d.total > d.limit
+    ? `<button class="link" ${page <= 1 ? 'disabled' : ''} onclick="loadRange(${page - 1})">Sebelumnya</button><span>Halaman ${d.page} dari ${d.totalPages}</span><button class="link" ${page >= d.totalPages ? 'disabled' : ''} onclick="loadRange(${page + 1})">Berikutnya</button>` : '';
+  showResults(answer, `${modeName[d.mode]}, ${fmt(d.timeMicros, 1)} mikrodetik, kompleksitas ${d.complexity.time}`, d.products, pager);
+  renderTrace(d.log, d.datasetSize, d.mode);
+}
+$('rangeForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); showError('');
+  lastQuery = { field: $('rField').value, mode: $('rMode').value, min: $('rMin').value, max: $('rMax').value };
+  try { await loadRange(1); } catch (err) { showError(err.message); }
+});
+
+async function compare() {
+  if ($('fValue').value === '') return showError('Isi angkanya dulu, lalu klik Bandingkan.');
+  showError('');
+  try {
+    const d = await api('/api/compare?' + new URLSearchParams({ field: $('fField').value, value: $('fValue').value }));
+    $('resultBox').classList.add('hidden');
+    $('compareBox').classList.remove('hidden');
+    const bin = d.rows.find((r) => r.algorithm === 'iterative'), lin = d.rows.find((r) => r.algorithm === 'linear');
+    $('compareSum').innerHTML = `Linear Search butuh <b>${fmt(lin.steps, 0)} langkah</b>, Binary Search hanya <b>${bin.steps}</b>` +
+      (bin.steps > 0 ? ` (sekitar ${fmt(lin.steps / bin.steps, 0)} kali lebih sedikit).` : '.');
+    const minT = Math.min(...d.rows.map((r) => r.avgTimeMicros));
+    $('compareTable').innerHTML = d.rows.map((r) =>
+      `<div class="ccard ${r.algorithm === 'linear' ? 'lin' : r.avgTimeMicros === minT ? 'best' : ''}"><h3>${modeName[r.algorithm]}</h3>` +
+      `<div class="big">${fmt(r.steps, 0)}</div><p class="u">langkah</p>` +
+      `<p class="x">${fmt(r.avgTimeMicros, 2)} µs per pencarian</p><p class="x">${esc(r.time)} · ${r.found ? 'ketemu' : 'tidak ketemu'}</p></div>`).join('');
+    $('compareBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) { showError(err.message); }
+}
+
+/* grafik garis SVG, skala log, tanpa library */
+function lineChart(el, labels, series) {
+  const W = 640, H = 300, m = { l: 108, r: 44, t: 16, b: 52 };
+  const all = series.flatMap((s) => s.vals).filter((v) => v > 0);
+  let lo = Math.floor(Math.log10(Math.min(...all))), hi = Math.ceil(Math.log10(Math.max(...all)));
+  if (hi === lo) hi = lo + 1;
+  const X = (i) => m.l + (labels.length === 1 ? 0.5 : i / (labels.length - 1)) * (W - m.l - m.r);
+  const Y = (v) => m.t + (1 - (Math.log10(Math.max(v, 10 ** lo)) - lo) / (hi - lo)) * (H - m.t - m.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jumlah langkah terhadap ukuran data">`;
+  for (let k = lo; k <= hi; k++) {
+    const y = Y(10 ** k);
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${fmt(10 ** k, 4)}</text>`;
+  }
+  labels.forEach((l, i) => { svg += `<text x="${X(i)}" y="${H - m.b + 20}" text-anchor="middle">${esc(l)}</text>`; });
+  svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">Ukuran data (n)</text>`;
+  for (const s of series) {
+    svg += `<polyline fill="none" style="stroke:${s.color}" stroke-width="3" points="${s.vals.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>`;
+    s.vals.forEach((v, i) => { svg += `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" style="fill:${s.color}"/>`; });
+  }
+  el.innerHTML = svg + '</svg>';
+}
+
+async function runBenchmark() {
+  $('bBtn').disabled = true;
+  const bm = $('bMsg');
+  bm.classList.remove('hidden'); bm.textContent = 'Sedang menjalankan. Satu juta data bisa memakan beberapa detik.';
+  try {
+    const d = await api('/api/benchmark?sizes=' + encodeURIComponent($('bSizes').value));
+    bm.classList.add('hidden');
+    $('bOut').classList.remove('hidden');
+    const rows = d.results, last = rows[rows.length - 1];
+    $('bSum').innerHTML = `Pada ${fmt(last.n, 0)} data, Binary Search rata-rata butuh <b>${fmt(last.algorithms.iterative.avgSteps, 1)} langkah</b>, Linear Search <b>${fmt(last.algorithms.linear.avgSteps, 0)}</b>.`;
+    lineChart($('chartSteps'), rows.map((r) => fmt(r.n, 0)), [
+      { vals: rows.map((r) => r.algorithms.iterative.avgSteps), color: 'var(--bar)' },
+      { vals: rows.map((r) => r.algorithms.linear.avgSteps), color: 'var(--bar2)' },
+    ]);
+    $('bTable').innerHTML = '<tr><th class="r">n</th><th class="r">Iteratif</th><th class="r">Rekursif</th><th class="r">Linear</th></tr>' +
+      rows.map((r) => `<tr><td class="r">${fmt(r.n, 0)}</td>` + ['iterative', 'recursive', 'linear'].map((k) => `<td class="r">${fmt(r.algorithms[k].avgSteps, 1)}<br><span style="color:var(--muted)">${fmt(r.algorithms[k].avgTimeMicros, 3)} µs</span></td>`).join('') + '</tr>').join('');
+  } catch (err) { bm.textContent = err.message; }
+  $('bBtn').disabled = false;
+}
+
+loadStats();
+</script>
+</body>
+</html>
