@@ -1,11 +1,10 @@
 'use strict';
-const { binarySearchIterative, binarySearchRecursive, rangeSearch, linearSearch, linearRange } = window.ALGO;
+const { binarySearchIterative, binarySearchRecursive, rangeSearch } = window.ALGO;
 
-const MODES = ['iterative', 'recursive', 'linear'];
+const MODES = ['iterative', 'recursive'];
 const COMPLEXITY = {
   iterative: { time: 'O(log n)', space: 'O(1)' },
   recursive: { time: 'O(log n)', space: 'O(log n)' },
-  linear: { time: 'O(n)', space: 'O(1)' },
 };
 const store = { products: [], price: [], stars: [], ready: null };
 
@@ -67,10 +66,9 @@ function timeIt(fn, reps) {
 function exactSearch(mode, arr, value, field, opts) {
   if (mode === 'iterative') return binarySearchIterative(arr, value, field, opts);
   if (mode === 'recursive') return binarySearchRecursive(arr, value, field, opts);
-  return linearSearch(arr, value, field);
+  return binarySearchRecursive(arr, value, field, opts);
 }
 function rangeBy(mode, arr, min, max, field, opts) {
-  if (mode === 'linear') return linearRange(arr, min, max, field);
   return rangeSearch(arr, min, max, field, mode, opts);
 }
 function common(q) {
@@ -82,7 +80,7 @@ function common(q) {
   return { field, mode, arr: store[field] };
 }
 const byIds = (ids) => ids.map((id) => store.products[id - 1]);
-const repsFor = (mode, n) => (mode === 'linear' ? (n > 100000 ? 3 : 30) : 300);
+const repsFor = () => 300;
 
 // endpoint
 const routes = {
@@ -132,19 +130,24 @@ const routes = {
     const rows = MODES.map((mode) => {
       const o = { trace: false };
       const r = exactSearch(mode, c.arr, value, c.field, o);
-      const avg = timeIt(() => exactSearch(mode, c.arr, value, c.field, o), mode === 'linear' ? 300 : 20000);
+      const avg = timeIt(() => exactSearch(mode, c.arr, value, c.field, o), 20000);
       return { algorithm: mode, found: r.found, steps: r.steps, avgTimeMicros: Number(avg.toFixed(3)), ...COMPLEXITY[mode] };
     });
     return { field: c.field, value, datasetSize: c.arr.length, rows };
   },
 
   '/api/benchmark'(q) {
-    const sizes = (q.get('sizes') || '1000,10000,100000').split(',').map((s) => parseInt(s.trim(), 10));
-    if (!sizes.length || sizes.some((n) => !(n >= 10 && n <= 2000000))) bad('sizes harus berisi angka 10 sampai 2.000.000');
+    const sizes = (q.get('sizes') || '1,10,100,1000,10000').split(',').map((s) => parseInt(s.trim(), 10));
+    if (!sizes.length || sizes.some((n) => !(n >= 1 && n <= 2000000))) bad('ukuran data harus angka 1 sampai 2.000.000');
     return { results: sizes.map(runOne) };
   },
 };
 
+// benchmark
+function median3(fn, reps) {
+  const t = [timeIt(fn, reps), timeIt(fn, reps), timeIt(fn, reps)].sort((x, y) => x - y);
+  return t[1];
+}
 function runOne(n) {
   const raw = new Array(n);
   for (let i = 0; i < n; i++) raw[i] = Math.round(Math.random() * 99999 + 1) / 100;
@@ -154,14 +157,12 @@ function runOne(n) {
   const algos = {
     iterative: (a, v) => binarySearchIterative(a, v, 'price', { trace: false }),
     recursive: (a, v) => binarySearchRecursive(a, v, 'price', { trace: false }),
-    linear: (a, v) => linearSearch(a, v, 'price'),
   };
   const row = { n, log2n: Math.ceil(Math.log2(n)), algorithms: {} };
   for (const [name, fn] of Object.entries(algos)) {
-    const reps = name === 'linear' ? (n >= 100000 ? 1 : 10) : 2000;
     let steps = 0;
     for (const t of targets) steps += fn(arr, t).steps;
-    const us = timeIt(() => { for (const t of targets) fn(arr, t); }, reps);
+    const us = median3(() => { for (const t of targets) fn(arr, t); }, 1000);
     row.algorithms[name] = { avgTimeMicros: Number((us / targets.length).toFixed(4)), avgSteps: Number((steps / targets.length).toFixed(2)) };
   }
   const cases = { awal: arr[0].price, tengah: arr[Math.floor((n - 1) / 2)].price, akhir: arr[n - 1].price, tidakAda: -1 };
@@ -175,7 +176,7 @@ function runOne(n) {
 
 async function api(url) {
   await loadData();
-  await new Promise((r) => setTimeout(r, 30)); 
+  await new Promise((r) => setTimeout(r, 30)); // beri waktu layar memperbarui teks "sedang menjalankan"
   const [path, qs] = url.split('?');
   const handler = routes[path];
   if (!handler) throw new Error('Endpoint tidak dikenal');

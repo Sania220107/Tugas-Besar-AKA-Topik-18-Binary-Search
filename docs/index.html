@@ -76,7 +76,7 @@
   .pcard .row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
   .pcard .p { font:700 22px Georgia,serif; }
   .pcard .s { font-size:14px; color:var(--muted); }
-  .cmp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:6px; }
+  .cmp { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:6px; }
   .ccard { border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--bg); }
   .ccard.best { border:2px solid #FFB162; }
   .ccard.lin { border:2px solid #A35139; }
@@ -106,7 +106,7 @@
 <header class="hero"><div class="in">
   <p class="eyebrow">Kelompok 7 · Analisis Kompleksitas Algoritma</p>
   <h1>Mencari satu produk di antara <em>10.000</em> data, cukup belasan langkah</h1>
-  <p class="lead">Binary Search selalu membuang separuh data di setiap langkah. Di sini kamu bisa mencobanya langsung pada data produk Amazon, lalu membandingkannya dengan Linear Search.</p>
+  <p class="lead">Binary Search selalu membuang separuh data di setiap langkah. Di sini kamu bisa mencobanya langsung pada data produk Amazon, lalu membandingkan dua cara menuliskannya: iteratif (perulangan) dan rekursif (fungsi memanggil dirinya).</p>
   <div class="figs" id="stats"><div class="fig"><b>...</b><span>Memuat data</span></div></div>
 </div></header>
 <div class="page">
@@ -138,13 +138,13 @@
           <select id="fField"><option value="price">Harga (dollar)</option><option value="stars">Rating (bintang)</option></select>
           <small id="fHelp">Contoh: 19.99</small></label>
         <label>Algoritma
-          <select id="fMode"><option value="iterative">Binary Search, iteratif</option><option value="recursive">Binary Search, rekursif</option><option value="linear">Linear Search</option></select></label>
+          <select id="fMode"><option value="iterative">Binary Search, iteratif</option><option value="recursive">Binary Search, rekursif</option></select></label>
         <label>Angka
           <input id="fValue" type="number" step="any" required placeholder="mis. 4.5"></label>
       </div>
       <div class="buttons">
         <button type="submit" class="main">Cari</button>
-        <button type="button" class="link" onclick="compare()">Bandingkan ketiga algoritma</button>
+        <button type="button" class="link" onclick="compare()">Bandingkan iteratif dan rekursif</button>
       </div>
     </form>
 
@@ -153,7 +153,7 @@
         <label>Dicari berdasarkan
           <select id="rField"><option value="price">Harga (dollar)</option><option value="stars">Rating (bintang)</option></select></label>
         <label>Algoritma
-          <select id="rMode"><option value="iterative">Binary Search, iteratif</option><option value="recursive">Binary Search, rekursif</option><option value="linear">Linear Search</option></select></label>
+          <select id="rMode"><option value="iterative">Binary Search, iteratif</option><option value="recursive">Binary Search, rekursif</option></select></label>
         <label>Dari<input id="rMin" type="number" step="any" required placeholder="mis. 10"></label>
         <label>Sampai<input id="rMax" type="number" step="any" required placeholder="mis. 30"></label>
       </div>
@@ -189,20 +189,22 @@
   </section>
 
   <section>
-    <h2>Makin banyak data, makin terasa bedanya</h2>
-    <p class="note">Benchmark memakai data sintetis terurut agar bisa diuji sampai satu juta data. Tiap angka adalah rata-rata 50 pencarian acak.</p>
+    <h2>Running time menurut ukuran data</h2>
+    <p class="note">Pengujian memakai data sintetis terurut agar ukurannya bisa diatur sampai satu juta. Tiap angka adalah median dari 3 kali pengukuran, masing-masing rata-rata 50 pencarian acak.</p>
     <div class="fields">
       <label>Ukuran data, pisahkan dengan koma
-        <input id="bSizes" value="1000,10000,100000,1000000"></label>
+        <input id="bSizes" value="1,10,100,1000,10000,100000,1000000"></label>
     </div>
-    <div class="buttons"><button id="bBtn" class="main" onclick="runBenchmark()">Jalankan benchmark</button></div>
+    <div class="buttons"><button id="bBtn" class="main" onclick="runBenchmark()">Jalankan pengujian</button></div>
     <div id="bMsg" class="msg hidden"></div>
     <div id="bOut" class="result hidden">
       <p class="answer" id="bSum"></p>
       <div class="chart" id="chartSteps"></div>
-      <div class="lg"><span><i style="background:var(--bar)"></i>Binary Search</span><span><i style="background:var(--bar2)"></i>Linear Search</span></div>
-      <p class="note" style="margin-top:6px">Grafik: jumlah langkah rata-rata, skala logaritmik. Tabel: langkah (baris atas) dan waktu per pencarian (baris bawah).</p>
+      <div class="lg"><span><i style="background:var(--bar)"></i>Iteratif</span><span><i style="background:var(--bar2)"></i>Rekursif</span></div>
+      <p class="note" style="margin-top:6px">Grafik: waktu rata-rata satu pencarian dalam mikrodetik (µs). Tabel: jumlah langkah (baris atas) dan waktu (baris bawah).</p>
       <div class="scroll"><table id="bTable"></table></div>
+      <p class="note" style="margin-top:22px" id="bCaseNote"></p>
+      <div class="scroll"><table id="bCases"></table></div>
     </div>
   </section>
 
@@ -211,7 +213,8 @@
       <summary>Arti istilah</summary>
       <dl>
         <dt>Binary Search</dt><dd>Memeriksa titik tengah data terurut, lalu membuang separuh yang pasti tidak berisi angka yang dicari. O(log n).</dd>
-        <dt>Linear Search</dt><dd>Memeriksa data satu per satu dari awal. O(n).</dd>
+        <dt>Running time</dt><dd>Waktu yang dipakai program untuk satu pencarian, diukur dalam mikrodetik (µs).</dd>
+        <dt>Kasus terbaik dan terburuk</dt><dd>Terbaik: angka yang dicari tepat di tengah (1 langkah). Terburuk: angka di ujung atau tidak ada (sekitar log₂ n langkah).</dd>
         <dt>low, mid, high</dt><dd>Batas kiri, titik tengah, dan batas kanan bagian data yang masih dicari.</dd>
         <dt>Iteratif</dt><dd>Memakai perulangan. Memori O(1).</dd>
         <dt>Rekursif</dt><dd>Fungsi memanggil dirinya dengan rentang yang lebih kecil. Memori O(log n).</dd>
@@ -231,7 +234,7 @@ let lastQuery = null;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const fmt = (n, d = 2) => (n === null || n === undefined ? '-' : Number(n).toLocaleString('id-ID', { maximumFractionDigits: d }));
-const modeName = { iterative:'Binary Search iteratif', recursive:'Binary Search rekursif', linear:'Linear Search' };
+const modeName = { iterative:'Binary Search iteratif', recursive:'Binary Search rekursif' };
 const FIELD = {
   price: { label:'harga', show:(v) => '$' + fmt(v), help:'Contoh: 19.99' },
   stars: { label:'rating', show:(v) => fmt(v, 1) + ' bintang', help:'Antara 1.0 dan 5.0, contoh 4.5' },
@@ -260,7 +263,7 @@ async function loadStats() {
     $('stats').innerHTML =
       `<div class="fig"><b>${fmt(n, 0)}</b><span>produk, harga $${fmt(s.price.min)} sampai $${fmt(s.price.max)}</span></div>` +
       `<div class="fig"><b>${Math.ceil(Math.log2(n))}</b><span>langkah paling banyak untuk Binary Search</span></div>` +
-      `<div class="fig"><b>${fmt(n, 0)}</b><span>langkah paling banyak untuk Linear Search</span></div>`;
+      `<div class="fig"><b>O(log n)</b><span>kompleksitas waktu iteratif maupun rekursif</span></div>`;
   } catch (e) { $('stats').innerHTML = '<div class="fig"><b>!</b><span>Data gagal dimuat: ' + esc(e.message) + '</span></div>'; }
 }
 
@@ -328,11 +331,6 @@ function traceRows(rows, n, target) {
 function renderTrace(log, n, mode, target) {
   const box = $('traceBox');
   box.open = false;
-  if (mode === 'linear') {
-    $('traceSub').textContent = 'Linear Search tidak punya langkah low, mid, high. Ia memeriksa data satu per satu dari awal sampai ketemu.';
-    $('trace').innerHTML = '';
-    box.classList.remove('hidden'); return;
-  }
   const isRange = !Array.isArray(log);
   const total = isRange ? log.lower.length + log.upper.length : log.length;
   if (!total) { box.classList.add('hidden'); return; }
@@ -392,14 +390,13 @@ async function compare() {
     const d = await api('/api/compare?' + new URLSearchParams({ field: $('fField').value, value: $('fValue').value }));
     $('resultBox').classList.add('hidden');
     $('compareBox').classList.remove('hidden');
-    const bin = d.rows.find((r) => r.algorithm === 'iterative'), lin = d.rows.find((r) => r.algorithm === 'linear');
-    $('compareSum').innerHTML = `Linear Search butuh <b>${fmt(lin.steps, 0)} langkah</b>, Binary Search hanya <b>${bin.steps}</b>` +
-      (bin.steps > 0 ? ` (sekitar ${fmt(lin.steps / bin.steps, 0)} kali lebih sedikit).` : '.');
+    const it = d.rows.find((r) => r.algorithm === 'iterative'), rec = d.rows.find((r) => r.algorithm === 'recursive');
+    $('compareSum').innerHTML = `Keduanya butuh <b>${fmt(it.steps, 0)} langkah</b>. Waktu: iteratif <b>${fmt(it.avgTimeMicros, 2)} µs</b>, rekursif <b>${fmt(rec.avgTimeMicros, 2)} µs</b>. Memori: iteratif ${esc(it.space)}, rekursif ${esc(rec.space)}.`;
     const minT = Math.min(...d.rows.map((r) => r.avgTimeMicros));
     $('compareTable').innerHTML = d.rows.map((r) =>
-      `<div class="ccard ${r.algorithm === 'linear' ? 'lin' : r.avgTimeMicros === minT ? 'best' : ''}"><h3>${modeName[r.algorithm]}</h3>` +
+      `<div class="ccard ${r.avgTimeMicros === minT ? 'best' : ''}"><h3>${modeName[r.algorithm]}</h3>` +
       `<div class="big">${fmt(r.steps, 0)}</div><p class="u">langkah</p>` +
-      `<p class="x">${fmt(r.avgTimeMicros, 2)} µs per pencarian</p><p class="x">${esc(r.time)} · ${r.found ? 'ketemu' : 'tidak ketemu'}</p></div>`).join('');
+      `<p class="x">${fmt(r.avgTimeMicros, 2)} µs per pencarian</p><p class="x">Waktu ${esc(r.time)}, memori ${esc(r.space)} · ${r.found ? 'ketemu' : 'tidak ketemu'}</p></div>`).join('');
     $('compareBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) { showError(err.message); }
 }
@@ -426,6 +423,28 @@ function lineChart(el, labels, series) {
   el.innerHTML = svg + '</svg>';
 }
 
+function compact(n) { return n >= 1e6 ? n / 1e6 + ' jt' : n >= 1000 ? n / 1000 + ' rb' : String(n); }
+function timeChart(el, labels, series) {
+  const W = 640, H = 300, m = { l: 74, r: 30, t: 16, b: 52 };
+  const mx = Math.max(...series.flatMap((s) => s.vals), 0.001);
+  const mag = 10 ** Math.floor(Math.log10(mx / 4));
+  const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((st) => mx / st <= 5);
+  const top = Math.ceil(mx / step) * step;
+  const X = (i) => m.l + (labels.length === 1 ? 0.5 : i / (labels.length - 1)) * (W - m.l - m.r);
+  const Y = (v) => m.t + (1 - v / top) * (H - m.t - m.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik running time iteratif dan rekursif terhadap ukuran data">`;
+  for (let v = 0; v <= top + step / 2; v += step) {
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, 3)}</text>`;
+  }
+  labels.forEach((l, i) => { svg += `<text x="${X(i)}" y="${H - m.b + 20}" text-anchor="middle">${esc(l)}</text>`; });
+  svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">Ukuran data (n)</text><text x="14" y="${m.t + 4}" >µs</text>`;
+  for (const s of series) {
+    svg += `<polyline fill="none" style="stroke:${s.color}" stroke-width="3" points="${s.vals.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>`;
+    s.vals.forEach((v, i) => { svg += `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" style="fill:${s.color}"/>`; });
+  }
+  el.innerHTML = svg + '</svg>';
+}
+
 async function runBenchmark() {
   $('bBtn').disabled = true;
   const bm = $('bMsg');
@@ -435,13 +454,18 @@ async function runBenchmark() {
     bm.classList.add('hidden');
     $('bOut').classList.remove('hidden');
     const rows = d.results, last = rows[rows.length - 1];
-    $('bSum').innerHTML = `Pada ${fmt(last.n, 0)} data, Binary Search rata-rata butuh <b>${fmt(last.algorithms.iterative.avgSteps, 1)} langkah</b>, Linear Search <b>${fmt(last.algorithms.linear.avgSteps, 0)}</b>.`;
-    lineChart($('chartSteps'), rows.map((r) => fmt(r.n, 0)), [
-      { vals: rows.map((r) => r.algorithms.iterative.avgSteps), color: 'var(--bar)' },
-      { vals: rows.map((r) => r.algorithms.linear.avgSteps), color: 'var(--bar2)' },
+    const it = last.algorithms.iterative, rc = last.algorithms.recursive;
+    $('bSum').innerHTML = `Pada ${fmt(last.n, 0)} data, keduanya butuh sekitar <b>${fmt(it.avgSteps, 1)} langkah</b>. Waktu iteratif <b>${fmt(it.avgTimeMicros, 3)} µs</b>, rekursif <b>${fmt(rc.avgTimeMicros, 3)} µs</b>.`;
+    timeChart($('chartSteps'), rows.map((r) => compact(r.n)), [
+      { vals: rows.map((r) => r.algorithms.iterative.avgTimeMicros), color: 'var(--bar)' },
+      { vals: rows.map((r) => r.algorithms.recursive.avgTimeMicros), color: 'var(--bar2)' },
     ]);
-    $('bTable').innerHTML = '<tr><th class="r">n</th><th class="r">Iteratif</th><th class="r">Rekursif</th><th class="r">Linear</th></tr>' +
-      rows.map((r) => `<tr><td class="r">${fmt(r.n, 0)}</td>` + ['iterative', 'recursive', 'linear'].map((k) => `<td class="r">${fmt(r.algorithms[k].avgSteps, 1)}<br><span style="color:var(--muted)">${fmt(r.algorithms[k].avgTimeMicros, 3)} µs</span></td>`).join('') + '</tr>').join('');
+    $('bTable').innerHTML = '<tr><th class="r">n</th><th class="r">log₂ n</th><th class="r">Iteratif</th><th class="r">Rekursif</th></tr>' +
+      rows.map((r) => `<tr><td class="r">${fmt(r.n, 0)}</td><td class="r">${r.log2n}</td>` + ['iterative', 'recursive'].map((k) => `<td class="r">${fmt(r.algorithms[k].avgSteps, 1)} langkah<br><span style="color:var(--muted)">${fmt(r.algorithms[k].avgTimeMicros, 3)} µs</span></td>`).join('') + '</tr>').join('');
+    const names = { awal: 'Angka di awal', tengah: 'Angka di tengah', akhir: 'Angka di akhir', tidakAda: 'Angka tidak ada' };
+    $('bCaseNote').textContent = `Jumlah langkah pada ${fmt(last.n, 0)} data untuk beberapa kondisi:`;
+    $('bCases').innerHTML = '<tr><th>Kondisi</th><th class="r">Iteratif</th><th class="r">Rekursif</th></tr>' +
+      Object.entries(last.cases).map(([c, v]) => `<tr><td>${names[c]}</td><td class="r">${v.iterative}</td><td class="r">${v.recursive}</td></tr>`).join('');
   } catch (err) { bm.textContent = err.message; }
   $('bBtn').disabled = false;
 }
