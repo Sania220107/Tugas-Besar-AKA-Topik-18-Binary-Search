@@ -80,9 +80,8 @@ function common(q) {
   return { field, mode, arr: store[field] };
 }
 const byIds = (ids) => ids.map((id) => store.products[id - 1]);
-const repsFor = () => 300;
+const repsFor = () => 20000;
 
-// endpoint
 const routes = {
   '/api/stats'() {
     const st = (f) => { const a = store[f]; return { count: a.length, min: a[0][f], max: a[a.length - 1][f] }; };
@@ -143,7 +142,6 @@ const routes = {
   },
 };
 
-// benchmark
 function median3(fn, reps) {
   const t = [timeIt(fn, reps), timeIt(fn, reps), timeIt(fn, reps)].sort((x, y) => x - y);
   return t[1];
@@ -159,10 +157,18 @@ function runOne(n) {
     recursive: (a, v) => binarySearchRecursive(a, v, 'price', { trace: false }),
   };
   const row = { n, log2n: Math.ceil(Math.log2(n)), algorithms: {} };
+  for (const fn of Object.values(algos)) timeIt(() => { for (const t of targets) fn(arr, t); }, 200);
+  const TRIALS = 15, samples = { iterative: [], recursive: [] };
+  for (let k = 0; k < TRIALS; k++) {
+    for (const [name, fn] of Object.entries(algos)) {
+      samples[name].push(timeIt(() => { for (const t of targets) fn(arr, t); }, 400));
+    }
+  }
   for (const [name, fn] of Object.entries(algos)) {
     let steps = 0;
     for (const t of targets) steps += fn(arr, t).steps;
-    const us = median3(() => { for (const t of targets) fn(arr, t); }, 1000);
+    const sorted = samples[name].sort((x, y) => x - y);
+    const us = sorted[sorted.length >> 1];
     row.algorithms[name] = { avgTimeMicros: Number((us / targets.length).toFixed(4)), avgSteps: Number((steps / targets.length).toFixed(2)) };
   }
   const cases = { awal: arr[0].price, tengah: arr[Math.floor((n - 1) / 2)].price, akhir: arr[n - 1].price, tidakAda: -1 };
@@ -176,7 +182,7 @@ function runOne(n) {
 
 async function api(url) {
   await loadData();
-  await new Promise((r) => setTimeout(r, 30)); // beri waktu layar memperbarui teks "sedang menjalankan"
+  await new Promise((r) => setTimeout(r, 30)); 
   const [path, qs] = url.split('?');
   const handler = routes[path];
   if (!handler) throw new Error('Endpoint tidak dikenal');
